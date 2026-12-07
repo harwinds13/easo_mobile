@@ -20,12 +20,13 @@ class LoginActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityLoginBinding
     private val auth = FirebaseAuth.getInstance()
-    private val api = ApiService()
+    private lateinit var api: ApiService
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        api = ApiService(DeviceService.getDeviceId(this))
 
         // If already logged in, skip to home
         if (auth.currentUser != null) {

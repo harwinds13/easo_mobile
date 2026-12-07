@@ -30,8 +30,8 @@ class HomeActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityHomeBinding
     private val auth = FirebaseAuth.getInstance()
-    private val api = ApiService()
-    private val sessionManager = SessionManager(api)
+    private lateinit var api: ApiService
+    private lateinit var sessionManager: SessionManager
     private lateinit var storage: StorageService
 
     private var profile: ClientProfile? = null
@@ -47,6 +47,8 @@ class HomeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        api = ApiService(DeviceService.getDeviceId(this))
+        sessionManager = SessionManager(api)
         storage = StorageService(this)
 
         dayPrefs = storage.loadDayPreferences()

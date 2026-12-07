@@ -57,6 +57,7 @@ class SessionManager(private val api: ApiService) {
                 "not_found" -> "Account not found"
                 "disabled" -> "Account is disabled"
                 "device_mismatch" -> "This account is locked to another device"
+                "INVALID_DEVICE" -> "Invalid device — this account is locked to another device"
                 "already_running" -> "A session is already active"
                 "no_balance" -> "No hours remaining"
                 "session_not_found" -> "Session not found"

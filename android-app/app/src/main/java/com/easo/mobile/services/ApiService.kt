@@ -20,7 +20,7 @@ data class ApiResult(
     val errorMessage: String?
 )
 
-class ApiService {
+class ApiService(private val deviceId: String? = null) {
     private val client = OkHttpClient.Builder()
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
@@ -47,12 +47,14 @@ class ApiService {
         val url = "${Config.apiBaseUrl}$path"
 
         val requestBody = body?.toString()?.toRequestBody(jsonType)
-        val request = Request.Builder()
+        val requestBuilder = Request.Builder()
             .url(url)
             .header("Authorization", "Bearer $token")
             .header("Content-Type", "application/json")
-            .method(method, requestBody)
-            .build()
+        if (deviceId != null) {
+            requestBuilder.header("x-device-id", deviceId)
+        }
+        val request = requestBuilder.method(method, requestBody).build()
 
         try {
             val response = client.newCall(request).execute()
@@ -64,28 +66,33 @@ class ApiService {
                 val newToken = getToken(forceRefresh = true)
                     ?: return@withContext ApiResult(401, false, null, "no_token", "Not authenticated")
 
-                val retryRequest = request.newBuilder()
+                val retryBuilder = request.newBuilder()
                     .header("Authorization", "Bearer $newToken")
-                    .build()
+                if (deviceId != null) {
+                    retryBuilder.header("x-device-id", deviceId)
+                }
+                val retryRequest = retryBuilder.build()
                 val retryResponse = client.newCall(retryRequest).execute()
                 val retryBody = retryResponse.body?.string()
                 val retryJson = try { JSONObject(retryBody ?: "{}") } catch (e: Exception) { JSONObject() }
 
+                val retryErr = retryJson.optJSONObject("error")
                 return@withContext ApiResult(
                     statusCode = retryResponse.code,
                     ok = retryResponse.isSuccessful,
                     data = if (retryResponse.isSuccessful) retryJson else null,
-                    errorCode = if (!retryResponse.isSuccessful) retryJson.optString("code", null) else null,
-                    errorMessage = if (!retryResponse.isSuccessful) retryJson.optString("message", null) else null
+                    errorCode = if (!retryResponse.isSuccessful) (retryErr?.optString("code") ?: retryJson.optString("code", null)) else null,
+                    errorMessage = if (!retryResponse.isSuccessful) (retryErr?.optString("message") ?: retryJson.optString("message", null)) else null
                 )
             }
 
+            val err = json.optJSONObject("error")
             ApiResult(
                 statusCode = response.code,
                 ok = response.isSuccessful,
                 data = if (response.isSuccessful) json else null,
-                errorCode = if (!response.isSuccessful) json.optString("code", null) else null,
-                errorMessage = if (!response.isSuccessful) json.optString("message", null) else null
+                errorCode = if (!response.isSuccessful) (err?.optString("code") ?: json.optString("code", null)) else null,
+                errorMessage = if (!response.isSuccessful) (err?.optString("message") ?: json.optString("message", null)) else null
             )
         } catch (e: Exception) {
             ApiResult(0, false, null, "network_error", e.message ?: "Network error")

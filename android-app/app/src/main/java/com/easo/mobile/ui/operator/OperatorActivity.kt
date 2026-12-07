@@ -21,7 +21,7 @@ import org.json.JSONArray
 class OperatorActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityOperatorBinding
-    private val api = ApiService()
+    private lateinit var api: ApiService
     private var allClients = listOf<OperatorClient>()
     private lateinit var adapter: OperatorClientAdapter
 
@@ -29,6 +29,7 @@ class OperatorActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityOperatorBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        api = ApiService(DeviceService.getDeviceId(this))
 
         adapter = OperatorClientAdapter(emptyList()) { client ->
             confirmStartSession(client)

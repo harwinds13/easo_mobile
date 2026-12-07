@@ -11,6 +11,11 @@ struct ApiResult {
 
 class ApiService {
     static let shared = ApiService()
+    var deviceId: String?
+
+    init(deviceId: String? = nil) {
+        self.deviceId = deviceId
+    }
 
     private func getToken(forceRefresh: Bool = false) async -> String? {
         guard let user = Auth.auth().currentUser else { return nil }
@@ -35,6 +40,9 @@ class ApiService {
         request.httpMethod = method
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if let deviceId = deviceId {
+            request.setValue(deviceId, forHTTPHeaderField: "x-device-id")
+        }
         request.timeoutInterval = 30
 
         if let body = body {
@@ -57,22 +65,24 @@ class ApiService {
                 let retryCode = (retryResponse as? HTTPURLResponse)?.statusCode ?? 0
                 let retryJson = try? JSONSerialization.jsonObject(with: retryData) as? [String: Any] ?? [:]
                 let retryOk = (200...299).contains(retryCode)
+                let retryErrObj = retryJson?["error"] as? [String: Any]
                 return ApiResult(
                     statusCode: retryCode,
                     ok: retryOk,
                     data: retryOk ? retryJson : nil,
-                    errorCode: retryOk ? nil : retryJson?["code"] as? String,
-                    errorMessage: retryOk ? nil : retryJson?["message"] as? String
+                    errorCode: retryOk ? nil : (retryErrObj?["code"] as? String ?? retryJson?["code"] as? String),
+                    errorMessage: retryOk ? nil : (retryErrObj?["message"] as? String ?? retryJson?["message"] as? String)
                 )
             }
 
             let ok = (200...299).contains(statusCode)
+            let errObj = json?["error"] as? [String: Any]
             return ApiResult(
                 statusCode: statusCode,
                 ok: ok,
                 data: ok ? json : nil,
-                errorCode: ok ? nil : json?["code"] as? String,
-                errorMessage: ok ? nil : json?["message"] as? String
+                errorCode: ok ? nil : (errObj?["code"] as? String ?? json?["code"] as? String),
+                errorMessage: ok ? nil : (errObj?["message"] as? String ?? json?["message"] as? String)
             )
         } catch {
             return ApiResult(statusCode: 0, ok: false, data: nil, errorCode: "network_error", errorMessage: error.localizedDescription)
@@ -128,6 +138,7 @@ class ApiService {
         case "not_found": return "Account not found"
         case "disabled": return "Account is disabled"
         case "device_mismatch": return "This account is locked to another device"
+        case "INVALID_DEVICE": return "Invalid device — this account is locked to another device"
         case "already_running": return "A session is already active"
         case "no_balance": return "No hours remaining"
         case "session_not_found": return "Session not found"
