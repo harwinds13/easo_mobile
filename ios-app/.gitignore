@@ -1,0 +1,31 @@
+# Xcode
+build/
+DerivedData/
+*.xcworkspace
+!EASO.xcworkspace
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+*.xcuserstate
+xcuserdata/
+
+# CocoaPods
+Pods/
+Podfile.lock
+
+# Firebase config (contains API keys)
+**/GoogleService-Info.plist
+**/GoogleService-Info-Test.plist
+
+# Swift Package Manager
+.build/
+Package.resolved
+
+# Miscellaneous
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+.DS_Store

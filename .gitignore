@@ -1,0 +1,25 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Android
+android-app/app/google-services.json
+android-app/.gradle/
+android-app/build/
+android-app/app/build/
+android-app/local.properties
+
+# iOS
+ios-app/EASO/EASO/GoogleService-Info.plist
+ios-app/EASO/Pods/
+ios-app/EASO/Podfile.lock
+ios-app/EASO/*.xcworkspace
+ios-app/EASO/build/
+ios-app/EASO/DerivedData/
+*.xcuserstate
+xcuserdata/
