@@ -18,7 +18,7 @@ data class Session(
     companion object {
         fun fromJson(json: JSONObject): Session {
             return Session(
-                id = json.optString("id", ""),
+                id = json.optString("sessionId", json.optString("id", "")),
                 clientId = json.optString("clientId", ""),
                 serviceId = json.optString("serviceId", ""),
                 status = json.optString("status", ""),

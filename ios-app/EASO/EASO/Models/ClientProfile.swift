@@ -50,7 +50,7 @@ struct Session {
 
     static func from(_ dict: [String: Any]) -> Session {
         Session(
-            id: dict["id"] as? String ?? "",
+            id: dict["sessionId"] as? String ?? dict["id"] as? String ?? "",
             clientId: dict["clientId"] as? String ?? "",
             serviceId: dict["serviceId"] as? String ?? "",
             status: dict["status"] as? String ?? "",
