@@ -214,14 +214,10 @@ class HomeActivity : AppCompatActivity() {
     private fun startSession() {
         lifecycleScope.launch {
             setLoading(true)
-            val deviceId = DeviceService.getDeviceId(this@HomeActivity)
-            val deviceInfo = DeviceService.getDeviceInfo()
             storage.saveDayPreferences(dayPrefs)
 
-            val result = api.startSession(
+            val result = api.createSession(
                 serviceId = Config.SERVICE_ID,
-                deviceId = deviceId,
-                deviceInfo = deviceInfo,
                 dayPreferences = dayPrefs.toJson()
             )
 

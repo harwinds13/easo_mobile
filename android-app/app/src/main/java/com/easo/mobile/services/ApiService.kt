@@ -113,19 +113,15 @@ class ApiService(private val deviceId: String? = null) {
         return request("GET", "/client/me")
     }
 
-    suspend fun startSession(
+    suspend fun createSession(
         serviceId: String,
-        deviceId: String,
-        deviceInfo: String,
         dayPreferences: JSONObject?
     ): ApiResult {
         val body = JSONObject().apply {
             put("serviceId", serviceId)
-            put("deviceId", deviceId)
-            put("deviceInfo", deviceInfo)
             if (dayPreferences != null) put("dayPreferences", dayPreferences)
         }
-        return request("POST", "/client/start", body)
+        return request("POST", "/client/create_session", body)
     }
 
     suspend fun checkIn(sessionId: String): ApiResult {
